@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brewed Awakening — Artisan Café</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --espresso: #2C1810;
+            --dark-roast: #3E2723;
+            --mocha: #5D4037;
+            --caramel: #C8956C;
+            --cream: #F5E6D3;
+            --latte: #FAF3EB;
+            --gold: #D4A574;
+            --sage: #8B9A6B;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--latte);
+            color: var(--espresso);
+            overflow-x: hidden;
+        }
+
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-script { font-family: 'Dancing Script', cursive; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--cream); }
+        ::-webkit-scrollbar-thumb { background: var(--caramel); border-radius: 4px; }
+
+        /* Navbar */
+        .navbar {
+            backdrop-filter: blur(20px);
+            background: rgba(250, 243, 235, 0.85);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .navbar.scrolled {
+            background: rgba(250, 243, 235, 0.95);
+            box-shadow: 0 4px 30px rgba(44, 24, 16, 0.1);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--caramel);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:hover { color: var(--caramel); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--espresso) 0%, var(--dark-roast) 50%, var(--mocha) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(200, 149, 108, 0.15) 0%, transparent 60%),
+                        radial-gradient(ellipse at 70% 30%, rgba(212, 165, 116, 0.1) 0%, transparent 50%);
+        }
+
+        /* Coffee Steam Canvas */
+        #steamCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Floating Coffee Beans */
+        .coffee-bean {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background: var(--dark-roast);
+            border-radius: 50%;
+            opacity: 0.15;
+        }
+        .coffee-bean::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 60%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 1px;
+        }
+
+        /* Grain texture overlay */
+        .grain-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* Animated cup */
+        .hero-cup {
+            position: relative;
+            animation: floatCup 6s ease-in-out infinite;
+        }
+        @keyframes floatCup {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-15px) rotate(2deg); }
+            66% { transform: translateY(-8px) rotate(-1deg); }
+        }
+
+        /* Steam Animation */
+        .steam-container {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 100px;
+        }
+        .steam {
+            position: absolute;
+            bottom: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            filter: blur(8px);
+            animation: steamRise 3s ease-out infinite;
+        }
+        .steam:nth-child(1) { left: 10px; width: 15px; height: 15px; animation-delay: 0s; }
+        .steam:nth-child(2) { left: 30px; width: 20px; height: 20px; animation-delay: 0.5s; }
+        .steam:nth-child(3) { left: 50px; width: 12px; height: 12px; animation-delay: 1s; }
+        .steam:nth-child(4) { left: 20px; width: 18px; height: 18px; animation-delay: 1.5s; }
+        .steam:nth-child(5) { left: 40px; width: 14px; height: 14px; animation-delay: 2s; }
+
+        @keyframes steamRise {
+            0% { opacity: 0; transform: translateY(0) scaleX(1); }
+            15% { opacity: 0.6; }
+            50% { opacity: 0.3; transform: translateY(-40px) scaleX(1.5); }
+            100% { opacity: 0; transform: translateY(-90px) scaleX(2); }
+        }
+
+        /* Parallax Beans Background */
+        .parallax-beans {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+        }
+
+        /* Section Transitions */
+        .section-reveal {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+
+        /* Menu Card */
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--caramel), var(--gold));
+            transform: scaleX(0);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .menu-card:hover::before { transform: scaleX(1); }
+        .menu-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 60px rgba(44, 24, 16, 0.15);
+        }
+
+        /* Category Tabs */
+        .category-tab {
+            padding: 10px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .category-tab.active {
+            background: var(--espresso);
+            color: var(--cream);
+        }
+        .category-tab:not(.active):hover {
+            background: rgba(44, 24, 16, 0.08);
+        }
+
+        /* Specialty Marquee */
+        .marquee-track {
+            display: flex;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Testimonial Card */
+        .testimonial-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            transition: all 0.4s;
+        }
+        .testimonial-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 50px rgba(44, 24, 16, 0.12);
+        }
+        .testimonial-card::before {
+            content: '"';
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 80px;
+            font-family: 'Playfair Display', serif;
+            color: var(--caramel);
+            opacity: 0.2;
+            line-height: 1;
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* CTA Button */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--caramel), var(--gold));
+            color: white;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; 
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(200, 149, 108, 0.4);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--cream);
+            color: var(--cream);
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.4s;
+            display: inline-block;
+        }
+        .btn-outline:hover {
+            background: var(--cream);
+            color: var(--espresso);
+            transform: translateY(-3px);
+        }
+
+        /* About Image Stack */
+        .img-stack {
+            position: relative;
+        }
+        .img-stack .img-main {
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(44, 24, 16, 0.2);
+        }
+        .img-stack .img-accent {
+            position: absolute;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(44, 24, 16, 0.15);
+        }
+
+        /* Counter Animation */
+        .counter-box {
+            text-align: center;
+            padding: 30px;
+        }
+        .counter-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--caramel);
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Gallery Grid */
+        .gallery-item {
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .gallery-item img {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(44, 24, 16, 0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+            display: flex;
+            align-items: flex-end;
+            padding: 24px;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* Wave Divider */
+        .wave-divider {
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .wave-divider svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 80px;
+        }
+
+        /* Contact Form */
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid rgba(44, 24, 16, 0.1);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--caramel);
+            box-shadow: 0 0 0 4px rgba(200, 149, 108, 0.15);
+        }
+
+        /* Latte Art Spinner */
+        .latte-art {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 80%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--latte);
+            z-index: 1000;
+            transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 80px 40px;
+        }
+        .mobile-menu.open { right: 0; }
+        .mobile-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .mobile-overlay.open { opacity: 1; pointer-events: all; }
+
+        /* Animated Background Circles */
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            background: var(--caramel);
+        }
+
+        /* Hours Badge */
+        .hours-badge {
+            background: linear-gradient(135deg, var(--sage), #6B8A4E);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #A8E6A1;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        /* Horizontal Scroll Section */
+        .horizontal-scroll {
+            display: flex;
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        /* Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--caramel);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s, opacity 0.15s;
+            mix-blend-mode: difference;
+        }
+
+        /* Loader */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--espresso);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .loader-cup {
+            width: 60px;
+            height: 50px;
+            border: 4px solid var(--caramel);
+            border-radius: 0 0 20px 20px;
+            position: relative;
+        }
+        .loader-cup::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 8px;
+            width: 16px;
+            height: 24px;
+            border: 4px solid var(--caramel);
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+        }
+        .loader-liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--caramel);
+            border-radius: 0 0 16px 16px;
+            animation: fillCup 2s ease-in-out infinite;
+        }
+        @keyframes fillCup {
+            0% { height: 0; }
+            50% { height: 100%; }
+            100% { height: 0; }
+        }
+        .loader-steam-line {
+            position: absolute;
+            top: -20px;
+            width: 3px;
+            height: 15px;
+            background: rgba(200, 149, 108, 0.5);
+            border-radius: 2px;
+            animation: loaderSteam 1.5s ease-in-out infinite;
+        }
+        .loader-steam-line:nth-child(1) { left: 12px; animation-delay: 0s; }
+        .loader-steam-line:nth-child(2) { left: 24px; animation-delay: 0.3s; }
+        .loader-steam-line:nth-child(3) { left: 36px; animation-delay: 0.6s; }
+        @keyframes loaderSteam {
+            0%, 100% { transform: translateY(0) scaleY(1); opacity: 0; }
+            50% { transform: translateY(-10px) scaleY(1.5); opacity: 0.8; }
+        }
+
+        /* Special Offer Badge */
+        .offer-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #E74C3C;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Footer Wave */
+        .footer-wave {
+            position: relative;
+        }
+        .footer-wave::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--espresso);
+            clip-path: ellipse(55% 100% at 50% 100%);
+        }
+
+        @media (max-width: 768px) {
+            .counter-number { font-size: 2rem; }
+            .hero h1 { font-size: 2.5rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-cup">
+            <div class="loader-steam-line"></div>
+            <div class="loader-steam-line"></div>
+            <div class="loader-steam-line"></div>
+            <div class="loader-liquid"></div>
+        </div>
+        <p class="font-display text-xl" style="color: var(--cream);">Brewing your experience...</p>
+    </div>
+
+    <!-- Custom Cursor (desktop only) -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-3xl" style="color: var(--espresso);">&times;</button>
+        <nav class="flex flex-col gap-6">
+            <a href="#home" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">Home</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">About</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">Menu</a>
+            <a href="#gallery" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">Gallery</a>
+            <a href="#testimonials" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">Reviews</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="text-2xl font-display" style="color: var(--espresso);">Contact</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="btn-primary text-center mt-4">Reserve a Table</a>
+        </nav>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 px-6 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <a href="#home" class="flex items-center gap-2">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                    <circle cx="18" cy="22" r="14" fill="#C8956C"/>
+                    <path d="M32 14c4 0 6 3 6 6s-2 6-6 6" stroke="#C8956C" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M10 8 Q14 2 18 8 Q22 2 26 8" stroke="#C8956C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+                </svg>
+                <span class="font-display text-xl font-bold" style="color: var(--espresso);">Brewed<span style="color: var(--caramel);">.</span></span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#home" class="nav-link text-sm font-medium uppercase tracking-wider" style="color: var(--mocha);">Home</a>
+                <a href="#about" class="nav-link text-sm font-medium uppercase tracking-wider" style="color: var(--mocha);">About</a>
+                <a href="#menu" class="nav-link text-sm font-medium uppercase tracking-wider" style="color: var(--mocha);">Menu</a>
+                <a href="#gallery" class="nav-link text-sm font-medium uppercase tracking-wider" style="color: var(--mocha);">Gallery</a>
+                <a href="#testimonials" class="nav-link text-sm font-medium uppercase tracking-wider" style="color: var(--mocha);">Reviews</a>
+                <a href="#contact" class="btn-primary text-sm !py-3 !px-6">Reserve</a>
+            </div>
+            <button class="md:hidden text-2xl" style="color: var(--espresso);" onclick="toggleMobileMenu()">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero flex items-center" id="home">
+        <canvas id="steamCanvas"></canvas>
+        <div class="grain-overlay"></div>
+        
+        <!-- Animated Background Circles -->
+        <div class="bg-circle" style="width:600px;height:600px;top:-200px;right:-200px;opacity:0.03;"></div>
+        <div class="bg-circle" style="width:400px;height:400px;bottom:-100px;left:-100px;opacity:0.04;"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10 w-full pt-24">
+            <div>
+                <div class="hours-badge mb-6 hero-element" style="opacity:0;">
+                    <span class="pulse-dot"></span>
+                    Open Now · Until 9 PM
+                </div>
+                <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight hero-element" style="color: var(--cream); opacity:0;">
+                    Where Every<br>
+                    <span style="color: var(--caramel);">Sip</span> Tells<br>
+                    a Story
+                </h1>
+                <p class="mt-6 text-lg leading-relaxed hero-element" style="color: rgba(245, 230, 211, 0.7); opacity:0; max-width: 480px;">
+                    Handcrafted beverages, locally sourced ingredients, and a warm atmosphere that feels like home. Welcome to your new favorite corner.
+                </p>
+                <div class="flex flex-wrap gap-4 mt-10 hero-element" style="opacity:0;">
+                    <a href="#menu" class="btn-primary">Explore Menu</a>
+                    <a href="#about" class="btn-outline">Our Story</a>
+                </div>
+                <div class="flex items-center gap-8 mt-12 hero-element" style="opacity:0;">
+                    <div class="flex -space-x-3">
+                        <div class="w-10 h-10 rounded-full border-2 border-white/20 bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white text-xs font-bold">A</div>
+                        <div class="w-10 h-10 rounded-full border-2 border-white/20 bg-gradient-to-br from-rose-400 to-pink-600 flex items-center justify-center text-white text-xs font-bold">M</div>
+                        <div class="w-10 h-10 rounded-full border-2 border-white/20 bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center text-white text-xs font-bold">K</div>
+                        <div class="w-10 h-10 rounded-full border-2 border-white/20 bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white text-xs font-bold">J</div>
+                    </div>
+                    <div>
+                        <div class="flex gap-1">
+                            <svg width="16" height="16" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <svg width="16" height="16" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <svg width="16" height="16" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <svg width="16" height="16" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <svg width="16" height="16" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        </div>
+                        <p class="text-sm mt-1" style="color: rgba(245,230,211,0.6);">2,400+ happy customers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hidden md:flex justify-center">
+                <div class="hero-cup hero-element" style="opacity:0;">
+                    <div class="steam-container">
+                        <div class="steam"></div>
+                        <div class="steam"></div>
+                        <div class="steam"></div>
+                        <div class="steam"></div>
+                        <div class="steam"></div>
+                    </div>
+                    <svg width="320" height="340" viewBox="0 0 320 340" fill="none">
+                        <!-- Saucer -->
+                        <ellipse cx="160" cy="310" rx="140" ry="25" fill="url(#saucerGrad)" opacity="0.9"/>
+                        <!-- Cup Body -->
+                        <path d="M60 120 C60 120 50 280 80 300 C110 320 210 320 240 300 C270 280 260 120 260 120Z" fill="url(#cupGrad)"/>
+                        <!-- Cup Rim -->
+                        <ellipse cx="160" cy="120" rx="100" ry="20" fill="#E8D5C0"/>
+                        <!-- Coffee Surface -->
+                        <ellipse cx="160" cy="122" rx="92" ry="16" fill="url(#coffeeGrad)"/>
+                        <!-- Latte Art -->
+                        <path d="M140 120 Q160 110 180 120 Q170 115 160 118 Q150 115 140 120Z" fill="rgba(245,230,211,0.5)"/>
+                        <circle cx="160" cy="118" r="3" fill="rgba(245,230,211,0.3)"/>
+                        <!-- Handle -->
+                        <path d="M260 160 C310 160 310 240 260 240" stroke="#D4B896" stroke-width="16" fill="none" stroke-linecap="round"/>
+                        <!-- Cup Highlight -->
+                        <path d="M90 140 C90 140 85 220 95 260" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="cupGrad" x1="60" y1="120" x2="260" y2="300">
+                                <stop offset="0%" stop-color="#E8D5C0"/>
+                                <stop offset="100%" stop-color="#D4B896"/>
+                            </linearGradient>
+                            <linearGradient id="saucerGrad" x1="20" y1="310" x2="300" y2="310">
+                                <stop offset="0%" stop-color="#D4B896"/>
+                                <stop offset="50%" stop-color="#E8D5C0"/>
+                                <stop offset="100%" stop-color="#D4B896"/>
+                            </linearGradient>
+                            <radialGradient id="coffeeGrad" cx="50%" cy="50%">
+                                <stop offset="0%" stop-color="#5D3A1A"/>
+                                <stop offset="100%" stop-color="#3E2213"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wave Divider -->
+        <div class="wave-divider">
+            <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+                <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,80 L0,80Z" fill="var(--latte)"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Specialty Marquee -->
+    <section class="py-6 overflow-hidden" style="background: var(--latte);">
+        <div class="marquee-track">
+            <span class="flex items-center gap-8 px-4">
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Espresso</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Cappuccino</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Cold Brew</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Matcha Latte</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Pour Over</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Croissant</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Avocado Toast</span>
+                <span style="color: var(--caramel);">✦</span>
+            </span>
+            <span class="flex items-center gap-8 px-4">
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Espresso</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Cappuccino</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Cold Brew</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Matcha Latte</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Pour Over</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Croissant</span>
+                <span style="color: var(--caramel);">✦</span>
+                <span class="font-display text-2xl" style="color: var(--mocha); opacity:0.3;">Avocado Toast</span>
+                <span style="color: var(--caramel);">✦</span>
+            </span>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="py-24 px-6 relative" id="about" style="background: var(--latte);">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+            <div class="section-reveal">
+                <div class="relative">
+                    <div class="rounded-3xl overflow-hidden shadow-2xl" style="background: linear-gradient(135deg, #D4A574, #8B6F47); aspect-ratio: 4/5;">
+                        <svg viewBox="0 0 400 500" fill="none" class="w-full h-full">
+                            <!-- Cafe Interior Illustration -->
+                            <rect width="400" height="500" fill="url(#interiorGrad)"/>
+                            <!-- Shelves -->
+                            <rect x="40" y="80" width="320" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                            <rect x="40" y="180" width="320" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                            <!-- Bottles on shelves -->
+                            <rect x="60" y="50" width="20" height="30" rx="4" fill="rgba(255,255,255,0.15)"/>
+                            <rect x="90" y="40" width="20" height="40" rx="4" fill="rgba(255,255,255,0.1)"/>
+                            <rect x="120" y="55" width="20" height="25" rx="4" fill="rgba(255,255,255,0.12)"/>
+                            <rect x="160" y="45" width="20" height="35" rx="4" fill="rgba(255,255,255,0.08)"/>
+                            <rect x="200" y="50" width="20" height="30" rx="4" fill="rgba(255,255,255,0.14)"/>
+                            <rect x="240" y="42" width="20" height="38" rx="4" fill="rgba(255,255,255,0.1)"/>
+                            <!-- Cups on shelf 2 -->
+                            <circle cx="80" cy="170" r="10" fill="rgba(255,255,255,0.1)"/>
+                            <circle cx="120" cy="170" r="10" fill="rgba(255,255,255,0.12)"/>
+                            <circle cx="160" cy="170" r="10" fill="rgba(255,255,255,0.08)"/>
+                            <!-- Counter -->
+                            <rect x="0" y="300" width="400" height="200" fill="rgba(0,0,0,0.2)"/>
+                            <rect x="0" y="295" width="400" height="14" rx="2" fill="rgba(255,255,255,0.15)"/>
+                            <!-- Espresso Machine -->
+                            <rect x="250" y="230" width="80" height="65" rx="8" fill="rgba(255,255,255,0.12)"/>
+                            <rect x="260" y="215" width="60" height="20" rx="6" fill="rgba(255,255,255,0.1)"/>
+                            <circle cx="290" cy="250" r="12" fill="rgba(255,255,255,0.08)"/>
+                            <!-- Coffee cups on counter -->
+                            <ellipse cx="100" cy="280" rx="20" ry="8" fill="rgba(255,255,255,0.1)"/>
+                            <path d="M80 280 Q80 250 100 250 Q120 250 120 280" fill="rgba(255,255,255,0.1)"/>
+                            <!-- Warm light effect -->
+                            <circle cx="200" cy="200" r="150" fill="url(#warmLight)"/>
+                            <defs>
+                                <linearGradient id="interiorGrad" x1="0" y1="0" x2="400" y2="500">
+                                    <stop offset="0%" stop-color="#5D4037"/>
+                                    <stop offset="100%" stop-color="#3E2723"/>
+                                </linearGradient>
+                                <radialGradient id="warmLight" cx="50%" cy="50%">
+                                    <stop offset="0%" stop-color="rgba(255,200,100,0.15)"/>
+                                    <stop offset="100%" stop-color="transparent"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <!-- Floating accent card -->
+                    <div class="absolute -bottom-6 -right-6 bg-white rounded-2xl p-6 shadow-xl" style="max-width: 200px;">
+                        <p class="font-script text-3xl" style="color: var(--caramel);">Since 2018</p>
+                        <p class="text-sm mt-1" style="color: var(--mocha);">Crafting memories</p>
+                    </div>
+                </div>
+            </div>
+            <div class="section-reveal">
+                <p class="font-script text-2xl mb-2" style="color: var(--caramel);">Our Story</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold leading-tight" style="color: var(--espresso);">
+                    Passion in<br>Every Pour
+                </h2>
+                <p class="mt-6 text-lg leading-relaxed" style="color: var(--mocha);">
+                    Born from a love of exceptional coffee and genuine connection, Brewed Awakening started as a dream between two friends who believed that a café should be more than just a place to grab a drink.
+                </p>
+                <p class="mt-4 text-lg leading-relaxed" style="color: var(--mocha);">
+                    We source our beans directly from family farms in Ethiopia, Colombia, and Guatemala, ensuring every cup supports sustainable practices and delivers extraordinary flavor.
+                </p>
+                
+                <!-- Counters -->
+                <div class="grid grid-cols-3 gap-4 mt-10">
+                    <div class="counter-box">
+                        <div class="counter-number" data-target="6">0</div>
+                        <p class="text-sm mt-1" style="color: var(--mocha);">Years Brewing</p>
+                    </div>
+                    <div class="counter-box">
+                        <div class="counter-number" data-target="15">0</div>
+                        <p class="text-sm mt-1" style="color: var(--mocha);">Bean Origins</p>
+                    </div>
+                    <div class="counter-box">
+                        <div class="counter-number" data-target="50">0</div>
+                        <p class="text-sm mt-1" style="color: var(--mocha);">Menu Items</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="py-24 px-6 relative" id="menu" style="background: var(--cream);">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center section-reveal">
+                <p class="font-script text-2xl mb-2" style="color: var(--caramel);">Crafted With Love</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold" style="color: var(--espresso);">Our Menu</h2>
+                <p class="mt-4 text-lg mx-auto" style="color: var(--mocha); max-width: 600px;">
+                    From signature espresso drinks to freshly baked pastries, every item is crafted to delight.
+                </p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex flex-wrap justify-center gap-3 mt-12 section-reveal">
+                <button class="category-tab active" onclick="filterMenu('all', this)">All</button>
+                <button class="category-tab" onclick="filterMenu('coffee', this)">Coffee</button>
+                <button class="category-tab" onclick="filterMenu('tea', this)">Tea</button>
+                <button class="category-tab" onclick="filterMenu('pastry', this)">Pastries</button>
+                <button class="category-tab" onclick="filterMenu('food', this)">Food</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12" id="menuGrid">
+                <!-- Menu Items -->
+                <div class="menu-card section-reveal" data-category="coffee">
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #4A2C1A, #6B3E26); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <circle cx="35" cy="45" r="25" fill="rgba(255,255,255,0.1)"/>
+                                <path d="M15 35 C15 35 12 60 20 65 C28 70 42 70 50 65 C58 60 55 35 55 35Z" fill="rgba(255,255,255,0.15)"/>
+                                <ellipse cx="35" cy="35" rx="20" ry="6" fill="rgba(255,255,255,0.1)"/>
+                                <path d="M55 40 C65 40 68 50 60 55" stroke="rgba(255,255,255,0.15)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M28 20 Q32 10 36 20" stroke="rgba(255,255,255,0.2)" stroke-width="2" fill="none"/>
+                                <path d="M34 22 Q38 12 42 22" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Signature Espresso</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$4.50</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">Double shot of our house blend with notes of dark chocolate and toasted almond.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Strong</span>
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(139,154,107,0.15); color: var(--sage);">Popular</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card section-reveal" data-category="coffee">
+                    <div class="offer-badge">NEW</div>
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #6B8A4E, #8B9A6B); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <rect x="20" y="20" width="40" height="50" rx="6" fill="rgba(255,255,255,0.15)"/>
+                                <rect x="25" y="15" width="30" height="10" rx="4" fill="rgba(255,255,255,0.1)"/>
+                                <circle cx="40" cy="40" r="10" fill="rgba(255,255,255,0.1)"/>
+                                <circle cx="40" cy="40" r="5" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="35" y="55" width="10" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Matcha Oat Latte</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$5.50</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">Ceremonial grade matcha whisked with creamy oat milk and a touch of vanilla.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(139,154,107,0.15); color: var(--sage);">Vegan</span>
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Mild</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card section-reveal" data-category="pastry">
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #C8956C, #D4A574); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <path d="M15 55 Q20 25 40 20 Q60 25 65 55Z" fill="rgba(255,255,255,0.2)"/>
+                                <path d="M20 55 Q25 32 40 28 Q55 32 60 55Z" fill="rgba(255,255,255,0.1)"/>
+                                <line x1="30" y1="40" x2="32" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+                                <line x1="40" y1="35" x2="40" y2="48" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+                                <line x1="50" y1="40" x2="48" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+                                <rect x="10" y="55" width="60" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Butter Croissant</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$3.75</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">Flaky, golden layers of French butter pastry, baked fresh every morning.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Fresh</span>
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(139,154,107,0.15); color: var(--sage);">Bestseller</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card section-reveal" data-category="coffee">
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #2C1810, #5D4037); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <rect x="22" y="15" width="36" height="55" rx="4" fill="rgba(255,255,255,0.12)"/>
+                                <rect x="26" y="20" width="28" height="45" rx="2" fill="rgba(255,255,255,0.08)"/>
+                                <circle cx="40" cy="30" r="3" fill="rgba(255,255,255,0.15)"/>
+                                <circle cx="40" cy="30" r="6" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none"/>
+                                <rect x="30" y="45" width="20" height="2" rx="1" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="33" y="50" width="14" height="2" rx="1" fill="rgba(255,255,255,0.08)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Cold Brew Nitro</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$5.00</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">24-hour steeped cold brew infused with nitrogen for a silky, creamy finish.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Smooth</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card section-reveal" data-category="tea">
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #B67332, #D4A574); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <circle cx="40" cy="45" r="22" fill="rgba(255,255,255,0.1)"/>
+                                <path d="M22 35 C22 35 20 55 28 62 C36 69 44 69 52 62 C60 55 58 35 58 35Z" fill="rgba(255,255,255,0.15)"/>
+                                <ellipse cx="40" cy="35" rx="18" ry="5" fill="rgba(255,255,255,0.1)"/>
+                                <line x1="40" y1="20" x2="40" y2="30" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                <line x1="35" y1="22" x2="40" y2="30" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                                <line x1="45" y1="22" x2="40" y2="30" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+                                <circle cx="40" cy="18" r="3" fill="rgba(255,255,255,0.1)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Chai Spice Latte</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$4.75</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">House-made chai with cinnamon, cardamom, and ginger, steamed with your choice of milk.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Spiced</span>
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(139,154,107,0.15); color: var(--sage);">Cozy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card section-reveal" data-category="food">
+                    <div class="offer-badge">POPULAR</div>
+                    <div class="p-3">
+                        <div class="rounded-2xl overflow-hidden" style="background: linear-gradient(135deg, #5D7A3E, #8B9A6B); height: 200px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                <rect x="10" y="35" width="60" height="25" rx="6" fill="rgba(255,255,255,0.12)"/>
+                                <rect x="12" y="30" width="56" height="8" rx="4" fill="rgba(255,255,255,0.15)"/>
+                                <ellipse cx="40" cy="44" rx="20" ry="4" fill="rgba(255,255,255,0.08)"/>
+                                <rect x="15" y="42" width="50" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="15" y="48" width="50" height="3" rx="1.5" fill="rgba(255,255,255,0.08)"/>
+                                <circle cx="25" cy="45" r="4" fill="rgba(255,255,255,0.1)"/>
+                                <circle cx="40" cy="45" r="4" fill="rgba(255,255,255,0.1)"/>
+                                <circle cx="55" cy="45" r="4" fill="rgba(255,255,255,0.1)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <div class="flex justify-between items-start mt-2">
+                            <h3 class="font-display text-xl font-bold" style="color: var(--espresso);">Avocado Toast</h3>
+                            <span class="font-display text-xl font-bold" style="color: var(--caramel);">$9.50</span>
+                        </div>
+                        <p class="mt-2 text-sm" style="color: var(--mocha);">Sourdough toast topped with smashed avocado, poached egg, chili flakes & microgreens.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(139,154,107,0.15); color: var(--sage);">Healthy</span>
+                            <span class="text-xs px-3 py-1 rounded-full" style="background: rgba(200,149,108,0.15); color: var(--caramel);">Brunch</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 section-reveal">
+                <a href="#" class="btn-primary">View Full Menu →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience / Gallery Section -->
+    <section class="py-24 px-6 relative overflow-hidden" id="gallery" style="background: var(--espresso);">
+        <div class="grain-overlay"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center section-reveal">
+                <p class="font-script text-2xl mb-2" style="color: var(--caramel);">The Experience</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold" style="color: var(--cream);">Moments at Brewed</h2>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+                <div class="gallery-item col-span-2 row-span-2 section-reveal" style="min-height: 400px;">
+                    <div class="w-full h-full" style="background: linear-gradient(135deg, #5D4037, #8B6F47);"></div>
+                    <div class="gallery-overlay">
+                        <div>
+                            <p class="text-white font-display text-xl">Latte Art Mastery</p>
+                            <p class="text-white/60 text-sm mt-1">Our baristas are true artists</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item section-reveal" style="min-height: 190px;">
+                    <div class="w-full h-full" style="background: linear-gradient(135deg, #C8956C, #D4A574);"></div>
+                    <div class="gallery-overlay">
+                        <p class="text-white font-display">Fresh Pastries</p>
+                    </div>
+                </div>
+                <div class="gallery-item section-reveal" style="min-height: 190px;">
+                    <div class="w-full h-full" style="background: linear-gradient(135deg, #8B9A6B, #6B8A4E);"></div>
+                    <div class="gallery-overlay">
+                        <p class="text-white font-display">Cozy Corners</p>
+                    </div>
+                </div>
+                <div class="gallery-item section-reveal" style="min-height: 190px;">
+                    <div class="w-full h-full" style="background: linear-gradient(135deg, #3E2723, #5D4037);"></div>
+                    <div class="gallery-overlay">
+                        <p class="text-white font-display">Bean Selection</p>
+                    </div>
+                </div>
+                <div class="gallery-item section-reveal" style="min-height: 190px;">
+                    <div class="w-full h-full" style="background: linear-gradient(135deg, #D4A574, #C8956C);"></div>
+                    <div class="gallery-overlay">
+                        <p class="text-white font-display">Community Events</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24 px-6 relative" id="testimonials" style="background: var(--latte);">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center section-reveal">
+                <p class="font-script text-2xl mb-2" style="color: var(--caramel);">Kind Words</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold" style="color: var(--espresso);">What People Say</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 mt-12">
+                <div class="testimonial-card section-reveal">
+                    <div class="flex gap-1 mb-4">
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <p class="text-base leading-relaxed" style="color: var(--mocha);">
+                        "The best café experience I've ever had. The atmosphere is incredibly warm and inviting, and the coffee is absolutely divine. My daily ritual now!"
+                    </p>
+                    <div class="flex items-center gap-3 mt-6">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white" style="background: linear-gradient(135deg, #D4A574, #C8956C);">A</div>
+                        <div>
+                            <p class="font-semibold" style="color: var(--espresso);">Amelia Chen</p>
+                            <p class="text-sm" style="color: var(--mocha);">Regular Customer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card section-reveal">
+                    <div class="flex gap-1 mb-4">
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <p class="text-base leading-relaxed" style="color: var(--mocha);">
+                        "I come here to work every morning and the team knows my order by heart. The cold brew nitro changed my life. Not exaggerating. 10/10."
+                    </p>
+                    <div class="flex items-center gap-3 mt-6">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white" style="background: linear-gradient(135deg, #8B9A6B, #6B8A4E);">M</div>
+                        <div>
+                            <p class="font-semibold" style="color: var(--espresso);">Marcus Johnson</p>
+                            <p class="text-sm" style="color: var(--mocha);">Freelance Designer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card section-reveal">
+                    <div class="flex gap-1 mb-4">
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg width="20" height="20" fill="#D4A574" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <p class="text-base leading-relaxed" style="color: var(--mocha);">
+                        "Their avocado toast is hands down the best in the city. Combined with a perfectly brewed cappuccino — it's pure heaven. My go-to brunch spot!"
+                    </p>
+                    <div class="flex items-center gap-3 mt-6">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white" style="background: linear-gradient(135deg, #E74C3C, #C0392B);">K</div>
+                        <div>
+                            <p class="font-semibold" style="color: var(--espresso);">Kira Williams</p>
+                            <p class="text-sm" style="color: var(--mocha);">Food Blogger</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Location -->
+    <section class="py-24 px-6 relative" id="contact" style="background: var(--cream);">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16">
+                <div class="section-reveal">
+                    <p class="font-script text-2xl mb-2" style="color: var(--caramel);">Get In Touch</p>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold" style="color: var(--espresso);">
+                        Visit Us or<br>Say Hello
+                    </h2>
+                    <p class="mt-4 text-lg" style="color: var(--mocha);">
+                        We'd love to hear from you. Whether you want to reserve a table, plan an event, or just say hi.
+                    </p>
+                    
+                    <div class="mt-8 space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(200,149,108,0.15);">
+                                <svg width="20" height="20" fill="none" stroke="#C8956C" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold" style="color: var(--espresso);">Location</p>
+                                <p style="color: var(--mocha);">247 Artisan Street, Brooklyn<br>New York, NY 11201</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(200,149,108,0.15);">
+                                <svg width="20" height="20" fill="none" stroke="#C8956C" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold" style="color: var(--espresso);">Hours</p>
+                                <p style="color: var(--mocha);">Mon – Fri: 7:00 AM – 9:00 PM<br>Sat – Sun: 8:00 AM – 10:00 PM</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(200,149,108,0.15);">
+                                <svg width="20" height="20" fill="none" stroke="#C8956C" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold" style="color: var(--espresso);">Contact</p>
+                                <p style="color: var(--mocha);">hello@brewedawakening.com<br>(212) 555-BREW</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-reveal">
+                    <form class="bg-white rounded-3xl p-8 md:p-10 shadow-lg" onsubmit="handleSubmit(event)">
+                        <h3 class="font-display text-2xl font-bold mb-6" style="color: var(--espresso);">Reserve a Table</h3>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" placeholder="First Name" class="form-input" required>
+                                <input type="text" placeholder="Last Name" class="form-input" required>
+                            </div>
+                            <input type="email" placeholder="Email Address" class="form-input" required>
+                            <input type="tel" placeholder="Phone Number" class="form-input">
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="date" class="form-input" required>
+                                <input type="time" class="form-input" required>
+                            </div>
+                            <select class="form-input" style="color: var(--mocha);">
+                                <option>Number of Guests</option>
+                                <option>1-2 guests</option>
+                                <option>3-4 guests</option>
+                                <option>5-6 guests</option>
+                                <option>7+ guests</option>
+                            </select>
+                            <textarea placeholder="Special requests or notes..." class="form-input" rows="3"></textarea>
+                            <button type="submit" class="btn-primary w-full text-center">Book Now</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-20 px-6 relative overflow-hidden" style="background: linear-gradient(135deg, var(--caramel), var(--gold));">
+        <div class="grain-overlay" style="opacity:0.05;"></div>
+        <div class="max-w-3xl mx-auto text-center relative z-10 section-reveal">
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-white">Stay in the Loop</h2>
+            <p class="mt-3 text-lg" style="color: rgba(255,255,255,0.8);">Get exclusive offers, new menu alerts, and café events straight to your inbox.</p>
+            <div class="flex flex-col sm:flex-row gap-4 mt-8 max-w-lg mx-auto">
+                <input type="email" placeholder="your@email.com" class="form-input flex-1 !border-white/30 !bg-white/20 !text-white placeholder:text-white/60" style="backdrop-filter: blur(10px);">
+                <button class="px-8 py-4 bg-white rounded-xl font-semibold transition-all hover:transform hover:-translate-y-1 hover:shadow-lg" style="color: var(--espresso);">Subscribe</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-20 pb-8 px-6" style="background: var(--espresso);">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                            <circle cx="18" cy="22" r="14" fill="#C8956C"/>
+                            <path d="M32 14c4 0 6 3 6 6s-2 6-6 6" stroke="#C8956C" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-display text-xl font-bold" style="color: var(--cream);">Brewed<span style="color: var(--caramel);">.</span></span>
+                    </div>
+                    <p class="text-sm leading-relaxed" style="color: rgba(245,230,211,0.6);">
+                        Where every sip tells a story. Crafting exceptional coffee experiences since 2018.
+                    </p>
+                    <div class="flex gap-3 mt-6">
+                        <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:-translate-y-1" style="background: rgba(200,149,108,0.2);">
+                            <svg width="18" height="18" fill="#C8956C" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:-translate-y-1" style="background: rgba(200,149,108,0.2);">
+                            <svg width="18" height="18" fill="#C8956C" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:-translate-y-1" style="background: rgba(200,149,108,0.2);">
+                            <svg width="18" height="18" fill="#C8956C" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-display text-lg font-bold mb-4" style="color: var(--cream);">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Home</a></li>
+                        <li><a href="#about" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">About Us</a></li>
+                        <li><a href="#menu" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Our Menu</a></li>
+                        <li><a href="#gallery" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Gallery</a></li>
+                        <li><a href="#contact" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display text-lg font-bold mb-4" style="color: var(--cream);">Menu</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Coffee & Espresso</a></li>
+                        <li><a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Tea & Matcha</a></li>
+                        <li><a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Pastries & Baked</a></li>
+                        <li><a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Brunch & Food</a></li>
+                        <li><a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.6);">Seasonal Specials</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display text-lg font-bold mb-4" style="color: var(--cream);">Opening Hours</h4>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between text-sm" style="color: rgba(245,230,211,0.6);">
+                            <span>Monday - Friday</span><span style="color: var(--caramel);">7AM - 9PM</span>
+                        </li>
+                        <li class="flex justify-between text-sm" style="color: rgba(245,230,211,0.6);">
+                            <span>Saturday</span><span style="color: var(--caramel);">8AM - 10PM</span>
+                        </li>
+                        <li class="flex justify-between text-sm" style="color: rgba(245,230,211,0.6);">
+                            <span>Sunday</span><span style="color: var(--caramel);">8AM - 10PM</span>
+                        </li>
+                    </ul>
+                    <div class="mt-6 p-4 rounded-xl" style="background: rgba(200,149,108,0.1);">
+                        <p class="text-sm font-medium" style="color: var(--caramel);">☕ Happy Hour</p>
+                        <p class="text-xs mt-1" style="color: rgba(245,230,211,0.6);">Every weekday 3-5 PM: 20% off all drinks!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t mt-16 pt-8 flex flex-col md:flex-row justify-between items-center gap-4" style="border-color: rgba(200,149,108,0.15);">
+                <p class="text-sm" style="color: rgba(245,230,211,0.4);">© 2024 Brewed Awakening. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.4);">Privacy Policy</a>
+                    <a href="#" class="text-sm transition-colors hover:text-white" style="color: rgba(245,230,211,0.4);">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-8 right-8 w-14 h-14 rounded-full shadow-lg flex items-center justify-center z-50 transition-all opacity-0 translate-y-4" style="background: var(--caramel); color: white;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Page Loader
+window.addEventListener('load', () => {
+    const loader = document.getElementById('pageLoader');
+    gsap.to(loader, {
+        opacity: 0,
+        duration: 0.8,
+        delay: 1.5,
+        onComplete: () => {
+            loader.style.display = 'none';
+            animateHero();
+        }
+    });
+});
+
+// Hero Animation
+function animateHero() {
+    const heroElements = document.querySelectorAll('.hero-element');
+    gsap.to(heroElements, {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        stagger: 0.2,
+        ease: 'power3.out',
+        delay: 0.2
+    });
+}
+
+// Navbar Scroll Effect
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
+    
+    // Back to top button
+    const btn = document.getElementById('backToTop');
+    if (window.scrollY > 500) {
+        btn.style.opacity = '1';
+        btn.style.transform = 'translateY(0)';
+    } else {
+        btn.style.opacity = '0';
+        btn.style.transform = 'translateY(16px)';
+    }
+});
+
+// Section Reveal Animations
+gsap.utils.toArray('.section-reveal').forEach(el => {
+    gsap.fromTo(el, 
+        { opacity: 0, y: 60 },
+        {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 85%',
+                end: 'bottom 20%',
+                toggleActions: 'play none none reverse'
+            }
+        }
+    );
+});
+
+// Counter Animation
+const counters = document.querySelectorAll('.counter-number');
+counters.forEach(counter => {
+    const target = parseInt(counter.getAttribute('data-target'));
+    ScrollTrigger.create({
+        trigger: counter,
+        start: 'top 80%',
+        onEnter: () => {
+            gsap.to(counter, {
+                innerText: target,
+                duration: 2,
+                ease: 'power2.out',
+                snap: { innerText: 1 },
+                onUpdate: function() {
+                    counter.innerText = Math.round(parseFloat(counter.innerText)) + '+';
+                }
+            });
+        },
+        once: true
+    });
+});
+
+// Steam Canvas Animation
+const canvas = document.getElementById('steamCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+    constructor() {
+        this.reset();
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 10;
+        this.size = Math.random() * 3 + 1;
+        this.speedY = -(Math.random() * 1.5 + 0.3);
+        this.speedX = (Math.random() - 0.5) * 0.5;
+        this.opacity = Math.random() * 0.15 + 0.03;
+        this.life = 0;
+        this.maxLife = Math.random() * 200 + 100;
+    }
+    update() {
+        this.x += this.speedX + Math.sin(this.life * 0.02) * 0.3;
+        this.y += this.speedY;
+        this.life++;
+        if (this.life > this.maxLife || this.y < -10) {
+            this.reset();
+        }
+    }
+    draw() {
+        const fade = 1 - (this.life / this.maxLife);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 149, 108, ${this.opacity * fade})`;
+        ctx.fill();
+    }
+}
+
+const particles = [];
+for (let i = 0; i < 60; i++) {
+    const p = new Particle();
+    p.y = Math.random() * canvas.height;
+    p.life = Math.random() * p.maxLife;
+    particles.push(p);
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Menu Filter
+function filterMenu(category, btn) {
+    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    
+    const cards = document.querySelectorAll('.menu-card');
+    cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            gsap.to(card, { opacity: 1, scale: 1, duration: 0.4, display: 'block' });
+        } else {
+            gsap.to(card, { opacity: 0, scale: 0.95, duration: 0.4, onComplete: () => { card.style.display = 'none'; }});
+        }
+    });
+}
+
+// Mobile Menu
+function toggleMobileMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.getElementById('mobileOverlay').classList.toggle('open');
+}
+
+// Form Handler
+function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.innerText = '✓ Reservation Confirmed!';
+    btn.style.background = 'linear-gradient(135deg, #8B9A6B, #6B8A4E)';
+    setTimeout(() => {
+        btn.innerText = 'Book Now';
+        btn.style.background = '';
+        e.target.reset();
+    }, 3000);
+}
+
+// Custom Cursor (desktop only)
+if (window.innerWidth > 768) {
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX - 10 + 'px';
+        cursor.style.top = e.clientY - 10 + 'px';
+    });
+    document.querySelectorAll('a, button, .menu-card, .gallery-item').forEach(el => {
+        el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; cursor.style.opacity = '0.5'; });
+        el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; cursor.style.opacity = '1'; });
+    });
+} else {
+    document.getElementById('cursor').style.display = 'none';
+}
+
+// Parallax on scroll
+gsap.to('.hero-cup', {
+    y: -50,
+    scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1
+    }
+});
+
+// Gallery items stagger
+gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+    gsap.fromTo(item, 
+        { opacity: 0, y: 40, scale: 0.95 },
+        {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.8,
+            delay: i * 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: item,
+                start: 'top 85%',
+                toggleActions: 'play none none reverse'
+            }
+        }
+    );
+});
+
+// Smooth anchor scroll
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+</script>
+</body>
+</html>
